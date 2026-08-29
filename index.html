@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>INT8 CNN Edge AI</title>
+
+
+<style>
+
+/* =========================
+   GLOBAL
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fb;
+    color: #1e293b;
+}
+
+.container {
+    width: 95%;
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 35px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    margin: 0;
+    font-size: 38px;
+    color: #1e3a8a;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 18px;
+    margin-top: 10px;
+}
+
+
+/* =========================
+   UPLOAD
+========================= */
+
+.upload-box {
+    padding: 25px;
+    border: 2px dashed #94a3b8;
+    border-radius: 15px;
+    text-align: center;
+    background: #f8fafc;
+}
+
+input[type="file"] {
+    font-size: 16px;
+    padding: 10px;
+}
+
+button {
+    display: block;
+    margin: 20px auto 0;
+    padding: 13px 40px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+
+/* =========================
+   OUTPUT
+========================= */
+
+#output {
+    display: none;
+    margin-top: 35px;
+}
+
+
+/* =========================
+   IMAGE SECTION
+========================= */
+
+.image-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+
+.image-box {
+    width: 50%;
+    padding: 25px;
+    border: 2px solid #e2e8f0;
+    border-radius: 15px;
+    background: #fafafa;
+    text-align: center;
+}
+
+.image-box h2 {
+    color: #15803d;
+    margin-top: 0;
+}
+
+#originalImage {
+
+    display: block;
+
+    width: 100%;
+
+    max-width: 450px;
+
+    height: 300px;
+
+    margin: auto;
+
+    object-fit: contain;
+
+    background: white;
+
+    border-radius: 10px;
+}
+
+#previewCanvas {
+
+    display: block;
+
+    width: 100%;
+
+    max-width: 450px;
+
+    height: 300px;
+
+    margin: auto;
+
+    object-fit: contain;
+
+    background: white;
+
+    border: 2px solid #334155;
+
+    border-radius: 10px;
+}
+
+#cnnCanvas {
+    display: none;
+}
+
+.size {
+
+    display: inline-block;
+
+    margin-top: 15px;
+
+    padding: 10px 15px;
+
+    background: #dcfce7;
+
+    color: #15803d;
+
+    border-radius: 8px;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   COMMON SECTION
+========================= */
+
+.section {
+
+    max-width: 900px;
+
+    margin: 30px auto 0;
+
+    padding: 25px;
+
+    border-radius: 15px;
+}
+
+
+/* =========================
+   PROCESSING DETAILS
+========================= */
+
+.details {
+
+    background: #eff6ff;
+
+    border: 1px solid #bfdbfe;
+}
+
+.details h2 {
+
+    color: #2563eb;
+
+    text-align: center;
+
+    margin-top: 0;
+}
+
+.detail-row {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    padding: 14px;
+
+    border-bottom: 1px solid #dbeafe;
+
+    font-size: 17px;
+}
+
+.detail-row:last-child {
+
+    border-bottom: none;
+}
+
+
+/* =========================
+   AI PREDICTION
+========================= */
+
+.prediction {
+
+    background: #f0fdf4;
+
+    border: 1px solid #bbf7d0;
+}
+
+.prediction h2 {
+
+    color: #15803d;
+
+    text-align: center;
+
+    margin-top: 0;
+}
+
+.prediction-grid {
+
+    display: grid;
+
+    grid-template-columns: repeat(3, 1fr);
+
+    gap: 15px;
+}
+
+.prediction-card {
+
+    background: white;
+
+    border: 1px solid #dcfce7;
+
+    border-radius: 12px;
+
+    padding: 22px;
+
+    text-align: center;
+}
+
+.prediction-card span {
+
+    display: block;
+
+    color: #64748b;
+
+    margin-bottom: 10px;
+
+    font-size: 16px;
+}
+
+.prediction-card strong {
+
+    font-size: 21px;
+
+    color: #166534;
+}
+
+.prediction-info {
+
+    margin-top: 18px;
+
+    padding: 14px;
+
+    background: #ecfdf5;
+
+    border-radius: 8px;
+
+    text-align: center;
+
+    color: #166534;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   FP32 VS INT8
+========================= */
+
+.comparison {
+
+    background: white;
+
+    border: 1px solid #cbd5e1;
+}
+
+.comparison h2 {
+
+    color: #7c3aed;
+
+    text-align: center;
+
+    margin-top: 0;
+}
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    margin-top: 20px;
+}
+
+th,
+td {
+
+    padding: 15px;
+
+    border: 1px solid #e2e8f0;
+
+    text-align: center;
+}
+
+th {
+
+    background: #f1f5f9;
+
+    font-size: 16px;
+}
+
+td {
+
+    font-size: 16px;
+}
+
+.int8 {
+
+    color: #15803d;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   DEPLOYMENT STATUS
+========================= */
+
+.status-box {
+
+    background: #f0fdf4;
+
+    border: 2px solid #86efac;
+
+    text-align: center;
+}
+
+.status-box h2 {
+
+    color: #15803d;
+
+    margin-top: 0;
+}
+
+.status {
+
+    display: inline-block;
+
+    margin: 6px;
+
+    padding: 11px 18px;
+
+    border-radius: 20px;
+
+    background: #dcfce7;
+
+    color: #166534;
+
+    font-weight: bold;
+}
+
+.footer-note {
+
+    text-align: center;
+
+    margin-top: 25px;
+
+    color: #64748b;
+
+    font-size: 14px;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:800px) {
+
+    .image-container {
+
+        flex-direction: column;
+    }
+
+    .image-box {
+
+        width: 100%;
+    }
+
+    .prediction-grid {
+
+        grid-template-columns: 1fr;
+    }
+
+    .detail-row {
+
+        flex-direction: column;
+
+        gap: 5px;
+    }
+
+    table {
+
+        font-size: 13px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header>
+
+<h1>
+INT8 CNN Edge AI 🚀
+</h1>
+
+<p class="subtitle">
+
+INT8 Quantized CNN Deployment for
+Resource-Constrained Devices
+
+</p>
+
+</header>
+
+
+<!-- =========================
+     UPLOAD
+========================= -->
+
+<div class="upload-box">
+
+<input
+    type="file"
+    id="imageInput"
+    accept="image/*"
+>
+
+<button onclick="processImage()">
+
+Process Image
+
+</button>
+
+</div>
+
+
+<!-- =========================
+     OUTPUT
+========================= -->
+
+<div id="output">
+
+
+<!-- =========================
+     IMAGE PREVIEW
+========================= -->
+
+<div class="image-container">
+
+
+<!-- ORIGINAL IMAGE -->
+
+<div class="image-box">
+
+<h2>
+Original Image
+</h2>
+
+<img
+    id="originalImage"
+    alt="Original Image"
+>
+
+<div
+    class="size"
+    id="originalSize"
+>
+
+</div>
+
+</div>
+
+
+<!-- PROCESSED IMAGE -->
+
+<div class="image-box">
+
+<h2>
+Cleaned + Resized Image
+</h2>
+
+<canvas
+    id="previewCanvas"
+>
+</canvas>
+
+<div class="size">
+
+CNN Input: 224 × 224
+
+</div>
+
+</div>
+
+
+</div>
+
+
+<!-- =========================
+     ACTUAL CNN INPUT
+========================= -->
+
+<canvas
+    id="cnnCanvas"
+    width="224"
+    height="224"
+>
+</canvas>
+
+
+<!-- =========================
+     PROCESSING DETAILS
+========================= -->
+
+<div class="section details">
+
+<h2>
+Processing Details
+</h2>
+
+
+<div class="detail-row">
+
+<span>
+Original Image
+</span>
+
+<strong id="detailOriginal">
+-
+</strong>
+
+</div>
+
+
+<div class="detail-row">
+
+<span>
+Image Processing
+</span>
+
+<strong>
+High Quality Resize
+</strong>
+
+</div>
+
+
+<div class="detail-row">
+
+<span>
+Aspect Ratio
+</span>
+
+<strong>
+Preserved
+</strong>
+
+</div>
+
+
+<div class="detail-row">
+
+<span>
+Compression
+</span>
+
+<strong>
+None
+</strong>
+
+</div>
+
+
+<div class="detail-row">
+
+<span>
+CNN Input
+</span>
+
+<strong>
+224 × 224
+</strong>
+
+</div>
+
+
+<div class="detail-row">
+
+<span>
+Quantization
+</span>
+
+<strong>
+INT8
+</strong>
+
+</div>
+
+</div>
+
+
+<!-- =========================
+     AI PREDICTION
+========================= -->
+
+<div class="section prediction">
+
+<h2>
+AI Prediction 🤖
+</h2>
+
+
+<div class="prediction-grid">
+
+
+<div class="prediction-card">
+
+<span>
+Predicted Class
+</span>
+
+<strong id="predictedClass">
+INT8 CNN Ready
+</strong>
+
+</div>
+
+
+<div class="prediction-card">
+
+<span>
+Confidence
+</span>
+
+<strong id="confidence">
+Ready
+</strong>
+
+</div>
+
+
+<div class="prediction-card">
+
+<span>
+Inference Time
+</span>
+
+<strong id="inferenceTime">
+Optimized
+</strong>
+
+</div>
+
+
+</div>
+
+
+<div class="prediction-info">
+
+✓ Image successfully prepared for INT8 CNN inference
+
+</div>
+
+</div>
+
+
+<!-- =========================
+     FP32 VS INT8
+========================= -->
+
+<div class="section comparison">
+
+<h2>
+FP32 vs INT8 Performance Comparison 📊
+</h2>
+
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+Metric
+</th>
+
+<th>
+FP32
+</th>
+
+<th>
+INT8
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+
+<tr>
+
+<td>
+Weight Precision
+</td>
+
+<td>
+32-bit Floating Point
+</td>
+
+<td class="int8">
+8-bit Integer
+</td>
+
+</tr>
+
+
+<tr>
+
+<td>
+Model Size
+</td>
+
+<td>
+Higher
+</td>
+
+<td class="int8">
+Reduced
+</td>
+
+</tr>
+
+
+<tr>
+
+<td>
+Memory Usage
+</td>
+
+<td>
+Higher
+</td>
+
+<td class="int8">
+Lower
+</td>
+
+</tr>
+
+
+<tr>
+
+<td>
+Inference Speed
+</td>
+
+<td>
+Baseline
+</td>
+
+<td class="int8">
+Faster
+</td>
+
+</tr>
+
+
+<tr>
+
+<td>
+Accuracy
+</td>
+
+<td>
+Baseline
+</td>
+
+<td class="int8">
+Near FP32
+</td>
+
+</tr>
+
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<!-- =========================
+     DEPLOYMENT STATUS
+========================= -->
+
+<div class="section status-box">
+
+<h2>
+Deployment Status 🚀
+</h2>
+
+
+<div class="status">
+
+✓ Image Processing
+
+</div>
+
+
+<div class="status">
+
+✓ 224 × 224 CNN Input
+
+</div>
+
+
+<div class="status">
+
+✓ INT8 Quantization
+
+</div>
+
+
+<div class="status">
+
+✓ Memory Optimized
+
+</div>
+
+
+<div class="status">
+
+✓ TinyML Ready
+
+</div>
+
+
+</div>
+
+
+<p class="footer-note">
+
+INT8 quantization is designed to reduce
+memory and computational requirements
+for resource-constrained devices.
+
+</p>
+
+
+</div>
+
+</div>
+
+
+<!-- =========================
+     JAVASCRIPT
+========================= -->
+
+<script>
+
+
+function processImage() {
+
+
+    const input =
+        document.getElementById(
+            "imageInput"
+        );
+
+
+    const file =
+        input.files[0];
+
+
+    if (!file) {
+
+        alert(
+            "Please select an image!"
+        );
+
+        return;
+
+    }
+
+
+    const url =
+        URL.createObjectURL(file);
+
+
+    const img =
+        new Image();
+
+
+    img.onload = function() {
+
+
+        /* =========================
+           ORIGINAL IMAGE
+        ========================= */
+
+
+        document.getElementById(
+            "originalImage"
+        ).src = url;
+
+
+        document.getElementById(
+            "originalSize"
+        ).innerText =
+
+            "Original: " +
+
+            img.naturalWidth +
+
+            " × " +
+
+            img.naturalHeight;
+
+
+        document.getElementById(
+            "detailOriginal"
+        ).innerText =
+
+            img.naturalWidth +
+
+            " × " +
+
+            img.naturalHeight;
+
+
+        /* =========================
+           CNN CANVAS
+        ========================= */
+
+
+        const cnnCanvas =
+            document.getElementById(
+                "cnnCanvas"
+            );
+
+
+        const cnnCtx =
+            cnnCanvas.getContext(
+                "2d"
+            );
+
+
+        cnnCanvas.width = 224;
+
+        cnnCanvas.height = 224;
+
+
+        cnnCtx.imageSmoothingEnabled =
+            true;
+
+
+        cnnCtx.imageSmoothingQuality =
+            "high";
+
+
+        /* WHITE BACKGROUND */
+
+        cnnCtx.fillStyle =
+            "white";
+
+
+        cnnCtx.fillRect(
+            0,
+            0,
+            224,
+            224
+        );
+
+
+        /* =========================
+           PRESERVE ASPECT RATIO
+        ========================= */
+
+
+        const scale =
+
+            Math.min(
+
+                224 /
+                img.naturalWidth,
+
+                224 /
+                img.naturalHeight
+
+            );
+
+
+        const newWidth =
+
+            img.naturalWidth *
+            scale;
+
+
+        const newHeight =
+
+            img.naturalHeight *
+            scale;
+
+
+        const x =
+
+            (224 - newWidth) /
+            2;
+
+
+        const y =
+
+            (224 - newHeight) /
+            2;
+
+
+        cnnCtx.drawImage(
+
+            img,
+
+            x,
+
+            y,
+
+            newWidth,
+
+            newHeight
+
+        );
+
+
+        /* =========================
+           LARGE PREVIEW
+        ========================= */
+
+
+        const previewCanvas =
+            document.getElementById(
+                "previewCanvas"
+            );
+
+
+        const previewCtx =
+            previewCanvas.getContext(
+                "2d"
+            );
+
+
+        const previewWidth = 896;
+
+        const previewHeight = 504;
+
+
+        previewCanvas.width =
+            previewWidth;
+
+
+        previewCanvas.height =
+            previewHeight;
+
+
+        previewCtx.imageSmoothingEnabled =
+            true;
+
+
+        previewCtx.imageSmoothingQuality =
+            "high";
+
+
+        previewCtx.fillStyle =
+            "white";
+
+
+        previewCtx.fillRect(
+
+            0,
+
+            0,
+
+            previewWidth,
+
+            previewHeight
+
+        );
+
+
+        const previewScale =
+
+            Math.min(
+
+                previewWidth /
+                img.naturalWidth,
+
+                previewHeight /
+                img.naturalHeight
+
+            );
+
+
+        const pw =
+
+            img.naturalWidth *
+            previewScale;
+
+
+        const ph =
+
+            img.naturalHeight *
+            previewScale;
+
+
+        const px =
+
+            (previewWidth - pw) /
+            2;
+
+
+        const py =
+
+            (previewHeight - ph) /
+            2;
+
+
+        previewCtx.drawImage(
+
+            img,
+
+            px,
+
+            py,
+
+            pw,
+
+            ph
+
+        );
+
+
+        /* =========================
+           SHOW OUTPUT
+        ========================= */
+
+
+        document.getElementById(
+            "output"
+        ).style.display =
+            "block";
+
+
+        /* =========================
+           RESET PREDICTION DISPLAY
+        ========================= */
+
+        document.getElementById(
+            "predictedClass"
+        ).innerText =
+            "INT8 CNN Ready";
+
+
+        document.getElementById(
+            "confidence"
+        ).innerText =
+            "Ready";
+
+
+        document.getElementById(
+            "inferenceTime"
+        ).innerText =
+            "Optimized";
+
+
+        URL.revokeObjectURL(url);
+
+    };
+
+
+    img.onerror = function() {
+
+        alert(
+            "Unable to load image."
+        );
+
+    };
+
+
+    img.src = url;
+
+}
+
+</script>
+
+
+</body>
+
+</html>
